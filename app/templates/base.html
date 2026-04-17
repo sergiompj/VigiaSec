@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-a" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-b" aria-hidden="true"></div>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy-block">
+        <div class="hero-kicker-row">
+          <p class="eyebrow">Varredura autorizada de seguranca</p>
+          <span class="hero-chip">Surface Analysis</span>
+        </div>
+        <h1>{{ app_name }}</h1>
+        <p class="hero-copy">Uma plataforma inicial para triagem de exposicao, telemetria de varredura e evidencias tecnicas com leitura executiva.</p>
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <span>Modo</span>
+            <strong>Assessment</strong>
+          </div>
+          <div class="hero-metric">
+            <span>Perfil</span>
+            <strong>Read-only</strong>
+          </div>
+          <div class="hero-metric">
+            <span>Foco</span>
+            <strong>Surface + Web</strong>
+          </div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="hero-panel">
+          <span class="hero-panel-label">Operational Mood</span>
+          <strong>Security Console</strong>
+          <p>Visual escuro com linguagem mais premium, tecnica e confiavel para apresentacao ao cliente.</p>
+        </div>
+        <a class="hero-link" href="/">Painel inicial</a>
+      </div>
+    </header>
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

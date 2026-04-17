@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if scan.status.value in ["pending", "running"] %}
+<script>
+  setTimeout(function () {
+    window.location.reload();
+  }, 4000);
+</script>
+{% endif %}
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <p class="section-label">Detalhes da varredura</p>
+      <h2>{{ scan.target_url }}</h2>
+      <p>{{ scan.summary or "Processamento em andamento." }}</p>
+      <p><strong>Etapa atual:</strong> {{ scan.current_step or "Aguardando worker" }}</p>
+      <p><strong>Tempo previsto:</strong> {{ scan.eta_seconds | eta }}</p>
+    </div>
+    <div class="detail-actions">
+      <span class="status status-{{ scan.status.value }}">{{ scan.status.value }}</span>
+      {% if scan.status.value == "completed" %}
+        <a class="hero-link inline-link" href="/scans/{{ scan.id }}/report.pdf">Baixar PDF</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="progress-block">
+    <div class="progress-meta">
+      <span>Progresso da execucao</span>
+      <strong>{{ scan.progress_percent }}%</strong>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: {{ scan.progress_percent }}%;"></div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Criticos</span>
+      <strong>{{ grouped_counts["critical"] }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Altos</span>
+      <strong>{{ grouped_counts["high"] }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Medios</span>
+      <strong>{{ grouped_counts["medium"] }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Baixos</span>
+      <strong>{{ grouped_counts["low"] }}</strong>
+    </div>
+    <div class="stat-card">
+      <span>Info</span>
+      <strong>{{ grouped_counts["info"] }}</strong>
+    </div>
+  </div>
+
+  {% if scan.error_message %}
+    <div class="error-box">
+      <strong>Erro no processamento</strong>
+      <p>{{ scan.error_message }}</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <p class="section-label">Log da execucao</p>
+      <h2>Console ao vivo</h2>
+    </div>
+  </div>
+
+  {% if logs %}
+    <div class="terminal-shell">
+      <div class="terminal-bar">
+        <span class="terminal-dot dot-danger"></span>
+        <span class="terminal-dot dot-warning"></span>
+        <span class="terminal-dot dot-success"></span>
+        <strong>{{ scan.target_host }}</strong>
+      </div>
+      <div class="terminal-body">
+        {% for log in logs %}
+          <div class="terminal-line level-{{ log.level }}">
+            <span class="terminal-prefix">{{ scan.target_host }}@scanner:~$</span>
+            <span class="terminal-message">{{ log.message }}</span>
+            <span class="terminal-timestamp">{{ log.created_at.strftime("%H:%M:%S") if log.created_at else "" }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <p class="empty-state">Nenhum log foi registrado ainda para esta varredura.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <p class="section-label">Achados</p>
+      <h2>Evidencias e impacto</h2>
+    </div>
+  </div>
+
+  {% if findings %}
+    <div class="finding-list">
+      {% for finding in findings %}
+        <article class="finding severity-{{ finding.severity.value }}">
+          <div class="finding-head">
+            <span class="badge badge-{{ finding.severity.value }}">{{ finding.severity.value }}</span>
+            <span class="category">{{ finding.category }}</span>
+          </div>
+          <h3>{{ finding.title }}</h3>
+          <p><strong>Evidencia:</strong> {{ finding.evidence }}</p>
+          <p><strong>Impacto:</strong> {{ finding.impact }}</p>
+          <p><strong>Recomendacao:</strong> {{ finding.recommendation }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-state">Nenhum achado foi registrado ainda para esta varredura.</p>
+  {% endif %}
+</section>
+{% endblock %}

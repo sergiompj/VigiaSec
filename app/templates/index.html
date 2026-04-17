@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="overview-grid">
+  <article class="overview-card">
+    <span class="overview-label">Fluxo</span>
+    <h3>Entrada simples</h3>
+    <p>Informe a URL autorizada e acompanhe o progresso da varredura em uma interface mais operacional.</p>
+  </article>
+  <article class="overview-card">
+    <span class="overview-label">Saida</span>
+    <h3>Evidencia clara</h3>
+    <p>Achados classificados por severidade, impacto e recomendacao para sustentar a conversa comercial.</p>
+  </article>
+  <article class="overview-card">
+    <span class="overview-label">Postura</span>
+    <h3>Teste controlado</h3>
+    <p>Checks seguros, nao destrutivos e ideais para diagnostico autorizado de superficie exposta.</p>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <p class="section-label">Nova varredura</p>
+      <h2>Analise um site autorizado</h2>
+    </div>
+  </div>
+  <form method="post" action="/scans" class="scan-form">
+    <label for="target_url">URL do alvo</label>
+    <div class="form-row">
+      <input id="target_url" name="target_url" type="url" placeholder="https://empresa.com.br" required>
+      <button type="submit">Iniciar varredura</button>
+    </div>
+    <p class="form-hint">Use apenas dominios e paginas para os quais voce tenha autorizacao formal do cliente.</p>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <p class="section-label">Status Atual</p>
+      <h2>Console da operacao</h2>
+    </div>
+  </div>
+  {% if active_scan %}
+    <a class="scan-item spotlight-item" href="/scans/{{ active_scan.id }}">
+      <div>
+        <strong>{{ active_scan.target_url }}</strong>
+        <p>{{ active_scan.current_step or "Aguardando processamento da varredura." }}</p>
+      </div>
+      <span class="status status-{{ active_scan.status.value }}">{{ active_scan.status.value }}</span>
+    </a>
+  {% elif latest_scan %}
+    <div class="terminal-empty">
+      <strong>Ultima varredura finalizada</strong>
+      <p>{{ latest_scan.target_url }}</p>
+      <a class="hero-link inline-link" href="/scans/{{ latest_scan.id }}">Abrir ultima execucao</a>
+    </div>
+  {% else %}
+    <div class="terminal-empty">
+      <strong>Nenhuma operacao ativa</strong>
+      <p>Inicie uma nova varredura para abrir o console desta sessao.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
